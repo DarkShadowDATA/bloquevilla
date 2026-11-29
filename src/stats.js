@@ -27,6 +27,10 @@ const CAMPANA = (QS.get('campana') || QS.get('utm_campaign') || '').replace(/[^\
 
 /** ¿Llegó de un anuncio pagado? (?src=fb_ads / ig_ads / *_ads, ?campana=…, utm_medium=paid o el clic de Meta fbclid con campaña) */
 export const esAnuncio = () => /_ads$|^ads?$/.test(SRC) || !!CAMPANA || /paid|cpc|ads/.test(QS.get('utm_medium') || '');
+/** ¿Llegó desde una red (TikTok, Instagram, YouTube, Facebook: ?src=tt, ig-perfil, yt-perfil, fb…), p. ej. por darkshadow-studios.com/jugar? */
+export const esDeRedes = () => /^(tt|tiktok|ig|instagram|yt|youtube|fb|facebook)([-_][\w-]*)?$/i.test(SRC);
+/** Entrada directa: anuncio o red → cae directo a jugar, sin menú ni ventana de «Cómo jugar» (27 de 36 empezaron a jugar). */
+export const entraDirecto = () => esAnuncio() || esDeRedes();
 
 // De dónde llegó en ESTA visita: anuncio (src del link), itch, página del estudio, otra página o directo
 function llegadaAhora() {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { IMAGES, esDePartida } from '../assets.js';
-import { esAnuncio } from '../stats.js';
+import { entraDirecto } from '../stats.js';
 import { marcarCargaLista } from '../carga.js';
 import { makeTextures } from '../textures.js';
 import { W, H } from '../config.js';
@@ -24,7 +24,7 @@ export default class Boot extends Phaser.Scene {
     const enCurso = !!save.partida && !cap;
     // regreso de pagar Shadow en otra pestaña o en OXXO (…?pago=<orden>): de vuelta a la Tienda, donde se termina la compra
     if (!cap && !vs && new URLSearchParams(location.search).get('pago')) return (this._destino = { k: 'Shop', d: { tab: 'shadow' } });
-    this._destino = vs ? { k: 'Game', d: { reto: false, vs }, vs: true } : { k: nuevo || enCurso || esAnuncio() ? 'Game' : 'Menu', d: { reto: false, modo: null } };
+    this._destino = vs ? { k: 'Game', d: { reto: false, vs }, vs: true } : { k: nuevo || enCurso || entraDirecto() ? 'Game' : 'Menu', d: { reto: false, modo: null } };
     return this._destino;
   }
 

@@ -12,7 +12,7 @@ import { sfx, vibe } from '../sfx.js';
 import { POWERS, RARITY, rollOffer } from '../powers.js';
 import { txt, background, icon, button, toast, floatText, chip, confetti, marco, backBtn } from '../ui.js';
 import { botonMasJuegos } from '../masjuegos.js';
-import { track, trackPrimeraPieza, esAnuncio } from '../stats.js';
+import { track, trackPrimeraPieza, entraDirecto } from '../stats.js';
 import { dsTrack } from '../dsev.js';
 import { rngDe, barajar } from '../rng.js';
 import { compartirReto, pedirApodo } from '../share.js';
@@ -191,8 +191,8 @@ export default class Game extends Phaser.Scene {
     this.guardarPartida();
 
     if (save.games === 0) {
-      // Quien llega de un anuncio juega sin ventanas: solo el aviso y una manita que señala qué arrastrar
-      if (!window.__capture && !guiaVista('basico') && !esAnuncio()) this.time.delayedCall(400, () => mostrarGuia(this, 'basico', { auto: true }));
+      // Quien llega de un anuncio o de una red juega sin ventanas: solo el aviso y una manita que señala qué arrastrar
+      if (!window.__capture && !guiaVista('basico') && !entraDirecto()) this.time.delayedCall(400, () => mostrarGuia(this, 'basico', { auto: true }));
       else {
         this.time.delayedCall(500, () => toast(this, 'Arrastra una pieza al tablero', 352, 2600));
         if (!window.__capture) this.manita();

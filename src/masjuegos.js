@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import { W, H } from './config.js';
 import { txt, button, marco, UI } from './ui.js';
 import { save } from './save.js';
-import { track, esAnuncio } from './stats.js';
+import { track, entraDirecto } from './stats.js';
 import { sfx } from './sfx.js';
 
 const Q = '?src=bloquevilla&campana=cruce';
@@ -28,7 +28,7 @@ export const juegosVisibles = () => JUEGOS.filter((j) => !j.soloCompu || enCompu
 /** ¿Se puede mostrar el botón? Quien llegó por anuncio, solo después de terminar su primera partida o nivel. */
 export function puedeMostrar() {
   if (window.__capture) return false;
-  const anuncio = esAnuncio() || /_ads$/.test(save.llegada || '');
+  const anuncio = entraDirecto() || /_ads$|^(tt|tiktok|ig|instagram|yt|youtube|fb|facebook)([-_]|$)/i.test(save.llegada || '');
   return !anuncio || (save.games || 0) > 0 || ((save.aventura && save.aventura.estrellas) || []).some((x) => x > 0);
 }
 

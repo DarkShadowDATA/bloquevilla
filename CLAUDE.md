@@ -28,7 +28,7 @@
 
 ## Carga rápida y anuncios (desde 2.6)
 - Quien va directo a jugar (nuevo, partida a medias, reto de un amigo o link de anuncio) baja solo las imágenes de la partida (`esDePartida` en `src/assets.js`); el resto llega en segundo plano (escena `Fondo`, `src/carga.js`). Si abre otra pantalla antes, pasa por la escena `Carga` (barra corta). Quien abre el menú baja todo como antes. Imagen nueva que salga en la partida desde el primer cuadro: agregar su prefijo a `PARTIDA` en `src/assets.js`.
-- Link de anuncio: `?src=fb_ads&campana=<etiqueta>` (o `ig_ads`): cae directo a jugar, sin la ventana de «Cómo jugar» (solo aviso y un dedo que señala). `esAnuncio()` en `src/stats.js`.
+- Link de anuncio (`?src=fb_ads&campana=<etiqueta>`, `ig_ads`) **o de redes** (desde 2.9.3: `?src=tt`, `ig-perfil`, `yt-perfil`, `fb`…, p. ej. desde darkshadow-studios.com/jugar): cae directo a jugar, sin la ventana de «Cómo jugar» (solo aviso y un dedo que señala). `entraDirecto()` = `esAnuncio() || esDeRedes()` en `src/stats.js`. Resumen para otros juegos: doc del proyecto `claude/entrada-directa.md`.
 - Medición (tabla `bloquevilla_eventos`, solo acepta ciertos eventos): todos los eventos llevan en `datos` `llegada` (fb_ads, itch, estudio, directo…), `campana`, `sesion` y, si cambió, `primera`/`primeraCampana`. Primera pieza = evento `tiempo` con `tipo: 'primera_pieza'` (`s` = segundos desde que abrió); tiempo jugado = `tiempo` con `tipo: 'sesion'` (`s`, a los 1, 2, 3, 5, 10, 15, 20, 30 min y al salir; el máximo por `sesion` es lo que jugó).
 
 ## Comprar Shadow y Apoyar (desde 2.7)
