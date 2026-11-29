@@ -1,15 +1,15 @@
 // Misión de una sola vez «Únete a la comunidad»: un botón por red del estudio (Discord, Telegram, WhatsApp).
 // Cada botón abre su link en pestaña nueva y da su premio la PRIMERA vez que se toca (es por confianza: no se puede
 // comprobar que se unió). Los links salen de https://darkshadow-studios.com/comunidad.json
-// ({"discord":"…","telegram":"…","whatsapp":"…"}). Si el archivo no carga: Discord y Telegram de respaldo; WhatsApp solo si el archivo lo marca activo.
+// ({"discord":"…","telegram":"…","whatsapp":"…"}). Si el archivo no carga: los tres de respaldo.
 // Premio chico del juego (ladrillos); nunca Shadow ni nada que dé ventaja en ranking, reto o Pozo.
 import { save, persist } from './save.js';
 import { track } from './stats.js';
 
 export const URL_COMUNIDAD = 'https://darkshadow-studios.com/comunidad.json';
-// Links de respaldo (si el archivo no carga o trae la red vacía). WhatsApp NO tiene respaldo: queda APAGADO hasta que
-// Alejandro confirme (la comunidad está a su número personal) y solo sale si comunidad.json lo marca activo explícitamente.
-export const RESPALDO = { discord: 'https://discord.gg/7pUXuTXvxk', telegram: 'https://t.me/darkshadowstudios' };
+// Links de respaldo (si el archivo no carga o trae la red vacía). WhatsApp prendido desde el 29 nov (Alejandro confirmó);
+// cualquier red se apaga con "activo": false en comunidad.json.
+export const RESPALDO = { discord: 'https://discord.gg/7pUXuTXvxk', telegram: 'https://t.me/darkshadowstudios', whatsapp: 'https://chat.whatsapp.com/H39GI1YietiFH2fsFYQvMc' };
 export const DISCORD_FIJO = RESPALDO.discord;
 export const PREMIO_COMUNIDAD = 25;   // ladrillos por red (lo de una misión media)
 export const REDES = {
@@ -46,7 +46,6 @@ export function redesDe(j) {
   for (const k of ORDEN) {
     const { url, activo } = leerRed(j || {}, k);
     if (activo === false) continue;                          // apagada en el archivo
-    if (k === 'whatsapp') { if (url && activo === true) n[k] = url; continue; }   // WhatsApp: solo si dice activo
     n[k] = url || RESPALDO[k];
   }
   return n;
