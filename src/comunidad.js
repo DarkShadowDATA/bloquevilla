@@ -1,13 +1,16 @@
 // Misión de una sola vez «Únete a la comunidad»: un botón por red del estudio (Discord, Telegram, WhatsApp).
 // Cada botón abre su link en pestaña nueva y da su premio la PRIMERA vez que se toca (es por confianza: no se puede
 // comprobar que se unió). Los links salen de https://darkshadow-studios.com/comunidad.json
-// ({"discord":"…","telegram":"","whatsapp":""}); solo se muestran las redes con link. Si el archivo no carga, el Discord fijo.
+// ({"discord":"…","telegram":"…","whatsapp":"…"}). Si el archivo no carga: Discord y Telegram de respaldo; WhatsApp solo si el archivo lo marca activo.
 // Premio chico del juego (ladrillos); nunca Shadow ni nada que dé ventaja en ranking, reto o Pozo.
 import { save, persist } from './save.js';
 import { track } from './stats.js';
 
 export const URL_COMUNIDAD = 'https://darkshadow-studios.com/comunidad.json';
-export const DISCORD_FIJO = 'https://discord.gg/7pUXuTXvxk';
+// Links de respaldo (si el archivo no carga o trae la red vacía). WhatsApp NO tiene respaldo: queda APAGADO hasta que
+// Alejandro confirme (la comunidad está a su número personal) y solo sale si comunidad.json lo marca activo explícitamente.
+export const RESPALDO = { discord: 'https://discord.gg/7pUXuTXvxk', telegram: 'https://t.me/darkshadowstudios' };
+export const DISCORD_FIJO = RESPALDO.discord;
 export const PREMIO_COMUNIDAD = 25;   // ladrillos por red (lo de una misión media)
 export const REDES = {
   discord: { nombre: 'Discord', color: 0x5865f2 },
@@ -15,12 +18,41 @@ export const REDES = {
   whatsapp: { nombre: 'WhatsApp', color: 0x25b863 },
 };
 const ORDEN = ['discord', 'telegram', 'whatsapp'];
+// solo links con forma de cada red (como Piñatazo); cualquier otro se ignora
+const FORMA = {
+  discord: /^https:\/\/(discord\.gg|(www\.)?discord\.com\/invite)\/[\w-]+\/?$/i,
+  telegram: /^https:\/\/t\.me\/[\w+/-]+\/?$/i,
+  whatsapp: /^https:\/\/(chat\.whatsapp\.com\/[\w-]+|wa\.me\/[\w+-]+|(www\.)?whatsapp\.com\/channel\/[\w-]+)\/?$/i,
+};
 
-let links = { discord: DISCORD_FIJO };   // mientras carga (o si falla): el Discord de siempre
+let links = { ...RESPALDO };   // mientras carga (o si falla): los de respaldo
 let pedido = null;
-const valido = (u) => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u.trim());
 
-/** Pide los links una vez por sesión (máx. 4 s). Nunca falla: si no hay archivo, queda el Discord fijo. */
+/** Lee una red del archivo. Acepta "red": "url", "red": {"url", "activo"}, "red_activo": bool, "activo": {"red": bool}
+ *  y, solo para WhatsApp, "activo": false a secas. Devuelve { url, activo } (activo: true / false / undefined = no dice). */
+export function leerRed(j, k) {
+  let url = j && j[k], activo;
+  if (url && typeof url === 'object') { activo = url.activo ?? url.active; url = url.url || url.link; }
+  if (typeof j[k + '_activo'] === 'boolean') activo = j[k + '_activo'];
+  if (j.activo && typeof j.activo === 'object' && typeof j.activo[k] === 'boolean') activo = j.activo[k];
+  if (k === 'whatsapp' && j.activo === false) activo = false;
+  url = typeof url === 'string' ? url.trim() : '';
+  return { url: FORMA[k].test(url) ? url : '', activo };
+}
+
+/** Qué redes se muestran según el archivo (puro, para probarlo). */
+export function redesDe(j) {
+  const n = {};
+  for (const k of ORDEN) {
+    const { url, activo } = leerRed(j || {}, k);
+    if (activo === false) continue;                          // apagada en el archivo
+    if (k === 'whatsapp') { if (url && activo === true) n[k] = url; continue; }   // WhatsApp: solo si dice activo
+    n[k] = url || RESPALDO[k];
+  }
+  return n;
+}
+
+/** Pide los links una vez por sesión (máx. 4 s). Nunca falla: si no hay archivo, quedan los de respaldo. */
 export function cargarComunidad() {
   if (pedido) return pedido;
   pedido = (async () => {
@@ -30,12 +62,8 @@ export function cargarComunidad() {
       const r = await fetch(URL_COMUNIDAD, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined });
       clearTimeout(tm);
       if (!r.ok) throw new Error('sin archivo');
-      const j = await r.json();
-      const n = {};
-      for (const k of ORDEN) if (valido(j && j[k])) n[k] = j[k].trim();
-      if (!n.discord) n.discord = DISCORD_FIJO;
-      links = n;
-    } catch (e) { /* se queda el Discord fijo */ }
+      links = redesDe(await r.json());
+    } catch (e) { /* se quedan los de respaldo */ }
     return links;
   })();
   return pedido;
