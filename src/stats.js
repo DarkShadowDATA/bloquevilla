@@ -1,5 +1,6 @@
 // Estadísticas anónimas: cada jugador es un número al azar, sin nombre ni correo.
 // Solo se puede AGREGAR a la tabla bloquevilla_eventos (nadie de fuera puede leerla).
+import { esPrueba } from './modoprueba.js';
 import { save, persist } from './save.js';
 import { VERSION } from './config.js';
 
@@ -80,7 +81,7 @@ export function track(evento, datos = {}) {
       method: 'POST',
       keepalive: true,
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ jugador: jugador(), evento, origen: origen(), version: VERSION, datos: { ...datos, ...procedencia() } }),
+      body: JSON.stringify({ jugador: jugador(), evento, origen: origen(), version: VERSION, datos: { ...datos, ...procedencia(), ...(esPrueba() ? { prueba: true } : {}) } }),
     }).catch(() => {});
   } catch (e) { /* sin red: no pasa nada */ }
 }

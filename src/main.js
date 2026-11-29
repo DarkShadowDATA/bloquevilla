@@ -1,3 +1,4 @@
+import './modoprueba.js';   // primero: ?test=1 se recuerda (eventos como prueba) antes de que arranque la analítica
 import Phaser from 'phaser';
 import { cargarComunidad } from './comunidad.js';
 import './i18n.js';   // traduce los textos si el juego está en inglés
