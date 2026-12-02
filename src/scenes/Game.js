@@ -12,6 +12,7 @@ import { sfx, vibe } from '../sfx.js';
 import { POWERS, RARITY, rollOffer } from '../powers.js';
 import { txt, background, icon, button, toast, floatText, chip, confetti, marco, backBtn } from '../ui.js';
 import { botonMasJuegos } from '../masjuegos.js';
+import { contarJuego } from '../juego30.js';
 import { track, trackPrimeraPieza, entraDirecto } from '../stats.js';
 import { dsTrack } from '../dsev.js';
 import { rngDe, barajar } from '../rng.js';
@@ -648,6 +649,7 @@ export default class Game extends Phaser.Scene {
     // En modo grabación el reloj solo avanza con los cuadros grabados
     if (this.tiempo && (!window.__capture || window.__stepping)) this.updateTiempo(delta);
     if (!this.over && save.stats && delta < 1000) save.stats.seg = (save.stats.seg || 0) + delta / 1000;   // tiempo jugando
+    if (!window.__capture) contarJuego(delta, !this.over);   // game_30s (una vez por visita)
     if (!this.comboFrame) return;
     this.comboFrame.clear();
     if (this.combo >= 4 && !this.over) {
