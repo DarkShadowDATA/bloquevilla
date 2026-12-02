@@ -1,12 +1,13 @@
 // Tema del día: cada día se presta gratis un tema premium (de la Tienda Shadow) por una partida.
 // Es solo apariencia: no cambia piezas, puntos ni premios. Al terminar se ofrece comprarlo, sin insistir.
 import { save, persist, today } from './save.js';
-import { TIENDA_SHADOW } from './config.js';
+import { TIENDA_SHADOW, CRAZY } from './config.js';
 
 const PREMIUM = ['cristal', 'galaxia', 'oropuro'];
 
 // El tema que toca hoy (rota entre los premium que el jugador todavía no tiene); null si ya los tiene todos
 export function temaDelDia() {
+  if (CRAZY) return null;   // en CrazyGames no hay Shadow: no se presta ni se ofrece
   const libres = PREMIUM.filter((t) => !save.tienda.temas.includes(t));
   if (!libres.length) return null;
   const n = Math.floor(new Date(today()).getTime() / 864e5);

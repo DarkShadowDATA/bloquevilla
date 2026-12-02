@@ -3,8 +3,9 @@ import { t } from './i18n.js';
 import { save, persist } from './save.js';
 import { toast } from './ui.js';
 import { track } from './stats.js';
+import { CRAZY } from './config.js';
 
-const DOMINIO = 'https://bloquevilla.darkshadow-studios.com/';
+const DOMINIO = CRAZY ? '' : 'https://bloquevilla.darkshadow-studios.com/';
 const PROHIBIDAS = ['puto', 'puta', 'pendej', 'verga', 'chinga', 'mierda', 'culer', 'joto', 'marica', 'pinche', 'cabron', 'nazi', 'fuck', 'shit', 'bitch'];
 
 export function apodoValido(a) {

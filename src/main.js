@@ -2,7 +2,7 @@ import './modoprueba.js';   // primero: ?test=1 se recuerda (eventos como prueba
 import Phaser from 'phaser';
 import { cargarComunidad } from './comunidad.js';
 import './i18n.js';   // traduce los textos si el juego está en inglés
-import { W, H } from './config.js';
+import { W, H, CRAZY } from './config.js';
 import Boot from './scenes/Boot.js';
 import Menu from './scenes/Menu.js';
 import Game from './scenes/Game.js';
@@ -69,7 +69,7 @@ async function start() {
   });
   if (CAPTURE) setupCapture(game);
   // links de «Únete a la comunidad» (comunidad.json del estudio): después de arrancar, para no frenar la entrada a jugar
-  if (!CAPTURE) setTimeout(() => cargarComunidad(), 2500);
+  if (!CAPTURE && !CRAZY) setTimeout(() => cargarComunidad(), 2500);
   window.addEventListener('pointerdown', () => { sfx.unlock(); musica.desbloquear(); }, { once: true });
   // Música según la pantalla: partidas (o jefe) y lo demás (pueblo)
   game.events.once('ready', () => game.scene.scenes.forEach((s) => s.events.on('create', () => {
@@ -84,13 +84,13 @@ async function start() {
 start();
 
 // Cuenta DarkShadow (opcional): guardado en la nube y Tienda Shadow. Si cambia el guardado, el menú se vuelve a pintar.
-if (!CAPTURE || location.search.includes('devapi')) {   // en videos solo con el servidor local de prueba
+if (!CRAZY && (!CAPTURE || location.search.includes('devapi'))) {   // en videos solo con el servidor local de prueba
   onNube(() => { const g = window.__game; if (g && g.scene.isActive('Menu')) g.scene.getScene('Menu').scene.restart(); });
   startNube();
 }
 
 // Jugar sin internet: guarda el juego en el celular (se instala con «Agregar a pantalla de inicio»)
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window.self) {
+if (!CRAZY && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window.self) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 

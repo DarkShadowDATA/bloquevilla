@@ -277,4 +277,5 @@ export default {
   "El servidor revisa cada partida · los premios se cobran solos el lunes": "The server checks every game · prizes are given automatically on Monday",
   "¡Quedaste #{} en el Reto semanal! +{} ladrillos": "You placed #{} in the Weekly Challenge! +{} bricks",
   "4º–10º": "4th–10th",
+  "Mis récords": "My records", "Tus mejores partidas": "Your best games",
 };

@@ -1,7 +1,8 @@
 // Ranking semanal de Contrarreloj (Supabase, funciones seguras: el juego no puede leer ni borrar la tabla)
 import { save, persist } from './save.js';
+import { CRAZY } from './config.js';
 
-const URL = 'https://jgpqevmxlfhloaqlmloh.supabase.co/rest/v1/rpc/';
+const URL = CRAZY ? '' : 'https://jgpqevmxlfhloaqlmloh.supabase.co/rest/v1/rpc/';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpncHFldm14bGZobG9hcWxtbG9oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMzA2ODMsImV4cCI6MjEwNzkwNjY4M30.u6A5nuRnxaAmE_Fej66b3rpFvSgIiTlkzhK5wWAseMM';
 // Premio en ladrillos para el top 3 de la semana anterior
 export const PREMIO_RANKING = [60, 40, 25];

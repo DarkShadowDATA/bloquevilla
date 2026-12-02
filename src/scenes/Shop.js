@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { W, H, TIENDA, COLORS, TIENDA_SHADOW, NOMBRE_TEMA } from '../config.js';
+import { W, H, TIENDA, COLORS, TIENDA_SHADOW, NOMBRE_TEMA, CRAZY } from '../config.js';
 import { nube, comprar, onNube, abrirTienda, pendiente, guardarPendiente, quitarPendiente } from '../nube.js';
 import { maxPoderes, precioTienda } from '../bonos.js';
 import { save, persist } from '../save.js';
@@ -8,7 +8,8 @@ import { sfx, vibe } from '../sfx.js';
 import { txt, background, icon, button, toast, chip, confetti, marco, backBtn, topBar, UI, pestanasUI } from '../ui.js';
 import { track } from '../stats.js';
 
-const TABS = [['poderes', 'Poderes'], ['temas', 'Temas'], ['deco', 'Pueblo'], ['shadow', 'Shadow']];
+// En CrazyGames no hay pestaña Shadow (no permiten compras dentro del juego)
+const TABS = [['poderes', 'Poderes'], ['temas', 'Temas'], ['deco', 'Pueblo'], ['shadow', 'Shadow']].filter(([id]) => !CRAZY || id !== 'shadow');
 const COLS = [290, 790];
 const ROWS = [600, 1030, 1460];
 const CW = 460, CH = 400;
@@ -27,6 +28,7 @@ export default class Shop extends Phaser.Scene {
     this.brickChip = chip(this, 905, 110, 230, 'ui_ladrillo', save.bricks);
     if (!save.tienda.visto) { save.tienda.visto = true; persist(); }
     this.tab = (data && data.tab) || 'poderes';
+    if (CRAZY && this.tab === 'shadow') this.tab = 'poderes';
     this.layer = this.add.container(0, 0);
     this.comprando = false;
     this.show(this.tab);

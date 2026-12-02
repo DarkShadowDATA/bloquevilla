@@ -51,3 +51,9 @@
 - Cada red da **25 ladrillos la primera vez que se toca** (`save.comunidad`, se junta con la nube para no cobrar dos veces); por confianza. Nunca Shadow ni nada de ranking, reto o Pozo. El link se abre en pestaña nueva en el mismo toque (`pointerup`) y la ventana se repinta al instante (con la pestaña nueva al frente el reloj del juego se detiene).
 - Aviso discreto: «NUEVO» en el botón de Misiones mientras haya una red sin tocar que no haya visto (`save.comunidadVista`): vuelve solo cuando se agrega una red al archivo. Nunca en la partida.
 - Medición: evento `compartir` con `tipo: 'comunidad'`, `red` y `primera`.
+
+## Versión CrazyGames (desde 2 dic 2026)
+- Versión aparte: `npm run build:crazy` → `dist-crazy/` y `bloquevilla-crazygames.zip` (no se suben a git; Cloudflare solo publica `dist/`, así que la web no cambia). Portadas: `python3 clips/crazy/portadas.py` (1920×1080, 800×1200, 800×800; solo el nombre del juego como texto). Textos del formulario: `crazy/ficha.md`.
+- En el código: `CRAZY` de `src/config.js` (`import.meta.env.MODE === 'crazy'`). Con CRAZY: sin Shadow (ni pestaña, ni tema del día), sin cuenta/nube, sin ranking ni Reto semanal (la tarjeta Ranking pasa a «Mis récords» → Estadísticas), sin «Retar a un amigo», sin Más juegos, sin comunidad, sin service worker y sin analítica (`stats.track` apagado; `src/dsev.js` se cambia por `crazy/dsev.js` en `vite.config.js`, sin tocar el original). Letra Poppins dentro del juego (`crazy/public/fonts`), rutas relativas.
+- **Todo lo nuevo que hable con un servidor o abra otro sitio debe quedar apagado con `CRAZY`.** Prueba: servir `dist-crazy` en un iframe y revisar que no haya peticiones fuera del propio juego.
+- Paso 2 (solo si CrazyGames lo acepta): su SDK, anuncios entre partidas y anuncios con premio en lugar de lo que se compraba con Shadow.

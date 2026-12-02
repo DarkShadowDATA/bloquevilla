@@ -1,7 +1,7 @@
 import { redesVisibles, comunidadPendiente, unirse, PREMIO_COMUNIDAD } from '../comunidad.js';
 import { botonMasJuegos } from '../masjuegos.js';
 import Phaser from 'phaser';
-import { W, H, COLORS, HEX, BUILDINGS, DAILY, NOMBRE_TEMA, VERSION } from '../config.js';
+import { W, H, COLORS, HEX, BUILDINGS, DAILY, NOMBRE_TEMA, VERSION, CRAZY } from '../config.js';
 import { nube, loginUrl, onNube } from '../nube.js';
 import { porCobrarLogros, porcentaje } from '../logros.js';
 import { pruebaDisponible } from '../prueba.js';
@@ -50,7 +50,7 @@ export default class Menu extends Phaser.Scene {
       .forEach(([k, v], i) => chip(this, W / 2 + (i - 1) * 320, 578, 290, k, v));
 
     if (eventoActivo()) this.bannerEvento();
-    else this.bannerPozo(712);
+    else if (!CRAZY) this.bannerPozo(712);   // el Reto semanal usa nuestro servidor: no va en CrazyGames
 
     // Jugar (o Continuar + Nueva)
     if (save.partida) {
@@ -81,7 +81,8 @@ export default class Menu extends Phaser.Scene {
     const subT = !save.tiempo.partidas ? 'Limpia todo lo que puedas' : `Récord ${(save.tiempo.record || 0).toLocaleString('es-MX')}`;
     tile(this, X1, Y2, TW, TH, { title: 'Contrarreloj 60 s', sub: subT, color: UI.turquesa, dibujo: (sc, x, y) => dibujo(sc, 'reloj', x, y, 1.1), onClick: () => this.scene.start('Game', { reto: false, modo: 'tiempo' }) });
     if (!save.tiempo.partidas) badge(this, X1 + TW / 2 - 40, Y2 - TH / 2 + 6, 'NUEVO');
-    tile(this, X2, Y2, TW, TH, { title: 'Ranking', sub: 'Premios cada lunes', color: UI.oro, iconKey: 'ui_trofeo', iconSize: 76, onClick: () => this.scene.start('Ranking') });
+    if (CRAZY) tile(this, X2, Y2, TW, TH, { title: 'Mis récords', sub: 'Tus mejores partidas', color: UI.oro, iconKey: 'ui_trofeo', iconSize: 76, onClick: () => this.scene.start('Estadisticas') });
+    else tile(this, X2, Y2, TW, TH, { title: 'Ranking', sub: 'Premios cada lunes', color: UI.oro, iconKey: 'ui_trofeo', iconSize: 76, onClick: () => this.scene.start('Ranking') });
 
     // Tema de bloques (si hay más de uno)
     const temas = ['clasico'];
@@ -143,10 +144,10 @@ export default class Menu extends Phaser.Scene {
       confetti(this, W / 2, 700, 90);
       toast(this, `¡Quedaste #${p.lugar} en el Reto semanal! +${p.premio} ladrillos`, 700, 3500);
     }).catch(() => {});
-    semanal();
+    if (!CRAZY) semanal();
     if (!Menu.oyeNube) { Menu.oyeNube = true; onNube(() => { const m = this.scene.get('Menu'); if (m && m.sys.isActive() && m.semanal) m.semanal(); else semanal(); }); }
     this.semanal = semanal;
-    premioPendiente().then((p) => {
+    (CRAZY ? Promise.resolve(null) : premioPendiente()).then((p) => {
       if (!p || !this.sys.isActive()) return;
       cobrarPremio(p);
       sfx.build();
@@ -225,7 +226,7 @@ export default class Menu extends Phaser.Scene {
 
   // Cuenta DarkShadow (arriba a la izquierda): guardado en la nube y Shadow. Dentro de itch no se muestra.
   cuenta() {
-    if (!nube.on && !nube.can) return;
+    if (CRAZY || (!nube.on && !nube.can)) return;
     const label = nube.on ? `☁️ ${nube.name}`.slice(0, 18) : '👤 Iniciar sesión';
     const b = button(this, 200, 100, 340, 84, label, nube.on ? UI.tinta2 : UI.morado, () => {
       if (nube.on) toast(this, 'Tu partida se guarda en tu cuenta DarkShadow', 900, 2200);
@@ -312,7 +313,7 @@ export default class Menu extends Phaser.Scene {
     layer.add(panel);
     if (!rapido) this.tweens.add({ targets: panel, scale: 1, duration: 320, ease: 'Back.Out' });
     const g = this.add.graphics();
-    marco(g, -460, -570, 920, 1390, 0x1e4a8a);
+    marco(g, -460, -570, 920, redes.length ? 1390 : 1160, 0x1e4a8a);
     panel.add(g);
     panel.add(txt(this, 0, -490, 'Misiones del día', 64, '#163a6e'));
     panel.add(txt(this, 0, -420, `Nuevas en ${faltaParaNuevas()}`, 30, '#5a7aa8', { weight: '700' }));
@@ -382,7 +383,8 @@ export default class Menu extends Phaser.Scene {
     } else {
       panel.add(txt(this, 300, yc, `${M.lista.filter((m) => m.cobrada).length}/3`, 40, '#8a6a28'));
     }
-    // Únete a la comunidad (una sola vez por red; por confianza)
+    // Únete a la comunidad (una sola vez por red; por confianza). En CrazyGames no hay redes (no permiten links afuera).
+    if (redes.length) {
     const yu = 565;
     const ug = this.add.graphics();
     const todas = redes.every((r) => r.hecha);
@@ -409,7 +411,8 @@ export default class Menu extends Phaser.Scene {
       });
       panel.add(b);
     });
-    panel.add(button(this, 0, 745, 420, 100, 'Cerrar', 0x3a7ad8, () => this.scene.restart({ reto: false }), { size: 40 }));
+    }
+    panel.add(button(this, 0, redes.length ? 745 : 520, 420, 100, 'Cerrar', 0x3a7ad8, () => this.scene.restart({ reto: false }), { size: 40 }));
   }
 
   openDaily() {

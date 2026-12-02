@@ -6,7 +6,8 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "optimizar": "node scripts/optimizar.mjs"
+    "optimizar": "node scripts/optimizar.mjs",
+    "build:crazy": "vite build --mode crazy && cd dist-crazy && rm -f ../bloquevilla-crazygames.zip && zip -qr ../bloquevilla-crazygames.zip ."
   },
   "keywords": [],
   "author": "",
@@ -15,6 +16,7 @@
     "phaser": "^3.90.0"
   },
   "devDependencies": {
+    "@fontsource/poppins": "^5.1.0",
     "sharp": "^0.35.5",
     "vite": "^8.3.5",
     "vite-plugin-singlefile": "^2.3.4"

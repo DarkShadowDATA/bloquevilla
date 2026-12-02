@@ -5,3 +5,6 @@ clips/__pycache__/
 assets_originales/
 *.wav
 .DS_Store
+dist-crazy/
+bloquevilla-crazygames.zip
+clips/crazy/out/

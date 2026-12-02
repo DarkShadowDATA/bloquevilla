@@ -5,11 +5,12 @@
 // Premio chico del juego (ladrillos); nunca Shadow ni nada que dé ventaja en ranking, reto o Pozo.
 import { save, persist } from './save.js';
 import { track } from './stats.js';
+import { CRAZY } from './config.js';
 
-export const URL_COMUNIDAD = 'https://darkshadow-studios.com/comunidad.json';
+export const URL_COMUNIDAD = CRAZY ? '' : 'https://darkshadow-studios.com/comunidad.json';
 // Links de respaldo (si el archivo no carga o trae la red vacía). WhatsApp prendido desde el 29 nov (Alejandro confirmó);
 // cualquier red se apaga con "activo": false en comunidad.json.
-export const RESPALDO = { discord: 'https://discord.gg/7pUXuTXvxk', telegram: 'https://t.me/darkshadowstudios', whatsapp: 'https://chat.whatsapp.com/H39GI1YietiFH2fsFYQvMc' };
+export const RESPALDO = CRAZY ? {} : { discord: 'https://discord.gg/7pUXuTXvxk', telegram: 'https://t.me/darkshadowstudios', whatsapp: 'https://chat.whatsapp.com/H39GI1YietiFH2fsFYQvMc' };
 export const DISCORD_FIJO = RESPALDO.discord;
 export const PREMIO_COMUNIDAD = 25;   // ladrillos por red (lo de una misión media)
 export const REDES = {
@@ -53,6 +54,7 @@ export function redesDe(j) {
 
 /** Pide los links una vez por sesión (máx. 4 s). Nunca falla: si no hay archivo, quedan los de respaldo. */
 export function cargarComunidad() {
+  if (CRAZY) return Promise.resolve({});
   if (pedido) return pedido;
   pedido = (async () => {
     try {
@@ -69,7 +71,7 @@ export function cargarComunidad() {
 }
 
 /** Redes que se muestran (con link), en orden. */
-export const redesVisibles = () => ORDEN.filter((k) => links[k]).map((k) => ({ id: k, url: links[k], ...REDES[k], hecha: !!(save.comunidad && save.comunidad[k]) }));
+export const redesVisibles = () => CRAZY ? [] : ORDEN.filter((k) => links[k]).map((k) => ({ id: k, url: links[k], ...REDES[k], hecha: !!(save.comunidad && save.comunidad[k]) }));
 /** ¿Hay alguna red sin tocar que todavía no haya visto en Misiones? (aviso «NUEVO» discreto en el menú) */
 export const comunidadPendiente = () => redesVisibles().some((r) => !r.hecha && !(save.comunidadVista || []).includes(r.id));
 

@@ -4,15 +4,15 @@
 // Quien llegó por un anuncio no ve el botón hasta terminar su primera partida o nivel (que se concentre en la primera pieza).
 // Nada de juegos privados o en pausa (Tierras del Umbral, Ruta Loca, ¡Jálale!, El Valle…).
 import Phaser from 'phaser';
-import { W, H } from './config.js';
+import { W, H, CRAZY } from './config.js';
 import { txt, button, marco, UI } from './ui.js';
 import { save } from './save.js';
 import { track, entraDirecto } from './stats.js';
 import { sfx } from './sfx.js';
 
 const Q = '?src=bloquevilla&campana=cruce';
-export const URL_ESTUDIO = 'https://darkshadow-studios.com/' + Q;
-const JUEGOS = [
+export const URL_ESTUDIO = CRAZY ? '' : 'https://darkshadow-studios.com/' + Q;
+const JUEGOS = CRAZY ? [] : [
   { id: 'pinatazo', nombre: 'Piñatazo', tipo: 'Fusión de dulces', desc: 'Junta dulces iguales hasta formar piñatas y reviéntalas.', url: 'https://pinatazo.darkshadow-studios.com/' + Q, color: 0xe0457f },
   { id: 'leyendas', nombre: 'Noche de Leyendas', tipo: 'Acción y leyendas de México', desc: 'Elige a tu cazador y sobrevive a la noche.', url: 'https://leyendas.darkshadow-studios.com/' + Q, color: 0x7a4ad8 },
   { id: 'ahino', nombre: '¡Ahí No!', tipo: 'Plataformas troll', desc: 'Solo es llegar a la puerta… si la calle te deja.', url: 'https://ahino.darkshadow-studios.com/' + Q, color: 0xf27a2a },
@@ -27,7 +27,7 @@ export const juegosVisibles = () => JUEGOS.filter((j) => !j.soloCompu || enCompu
 
 /** ¿Se puede mostrar el botón? Quien llegó por anuncio, solo después de terminar su primera partida o nivel. */
 export function puedeMostrar() {
-  if (window.__capture) return false;
+  if (window.__capture || CRAZY) return false;   // CrazyGames no permite promocionar otros juegos
   const anuncio = entraDirecto() || /_ads$|^(tt|tiktok|ig|instagram|yt|youtube|fb|facebook)([-_]|$)/i.test(save.llegada || '');
   return !anuncio || (save.games || 0) > 0 || ((save.aventura && save.aventura.estrellas) || []).some((x) => x > 0);
 }

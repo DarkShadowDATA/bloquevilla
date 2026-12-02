@@ -1,7 +1,8 @@
 // Cuenta DarkShadow en Bloquevilla: la sesión vive en cookies de .darkshadow-studios.com (la crea darkshadow-studios.com/cuenta).
 // Aquí solo se lee esa sesión, se renueva cuando vence y se habla con el servidor del estudio (repo de Mutantes: server/src/routes/bloquevilla.ts).
 // Sin cuenta (o sin internet) el juego sigue igual, con el guardado del celular.
-export const STUDIO = 'darkshadow-studios.com';
+import { CRAZY } from './config.js';
+export const STUDIO = CRAZY ? 'invalid' : 'darkshadow-studios.com';   // CrazyGames: sin cuenta (startNube no corre)
 export const API = `https://${STUDIO}/api`;
 export const onStudio = () => location.hostname === STUDIO || location.hostname.endsWith('.' + STUDIO);
 export const loginUrl = () => `https://${STUDIO}/cuenta?volver=${encodeURIComponent(location.href.split('#')[0])}`;

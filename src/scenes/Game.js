@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import {
   W, H, N, CELL, BX, BY, TRAY_Y, SLOTS, TRAY_CELL, COLORS, HEX, SCORE, BRICKS, NOMBRE_TEMA,
-  COMBO_GRACE, LINES_PER_OFFER, conArt, BUILDINGS, TEMAS_IMG, TIEMPO, ORO, PELIGRO,
+  COMBO_GRACE, LINES_PER_OFFER, conArt, BUILDINGS, TEMAS_IMG, TIEMPO, ORO, PELIGRO, CRAZY,
 } from '../config.js';
 import { size, canPlace, anyFit, makeTray, makeTrayChica, findLines, rotate } from '../pieces.js';
 import { save, persist, isBuilt, today, ayer } from '../save.js';
@@ -1673,7 +1673,7 @@ export default class Game extends Phaser.Scene {
       });
     }
     this.time.delayedCall(900, () => this.showSummary(newRecord, titulo || '¡Sin espacio!'));
-    if (this.tiempo && !this.vs) this.subirRanking();
+    if (this.tiempo && !this.vs && !CRAZY) this.subirRanking();
   }
 
   async subirRanking() {
@@ -1699,7 +1699,7 @@ export default class Game extends Phaser.Scene {
     const panel = this.add.container(W / 2, 900).setScale(0.3);
     layer.add(panel);
     const g = this.add.graphics();
-    marco(g, -420, -440, 840, 1000, 0xaa5a1e);
+    marco(g, -420, -440, 840, CRAZY && !this.vs ? 880 : 1000, 0xaa5a1e);
     panel.add(g);
     const vs = this.vs;
     const gano = vs && this.score > vs.p;
@@ -1727,18 +1727,22 @@ export default class Game extends Phaser.Scene {
     }
     if (vs) panel.add(txt(this, 0, 95, 'Mismas piezas para los dos', 30, '#8c7aa0', { weight: '700' }));
     this.rankTxt = null;
-    if (this.tiempo && !vs) { this.rankTxt = txt(this, 0, 95, 'Enviando al ranking…', 32, '#6a3ab8', { weight: '700' }); panel.add(this.rankTxt); }
+    if (this.tiempo && !vs && !CRAZY) { this.rankTxt = txt(this, 0, 95, 'Enviando al ranking…', 32, '#6a3ab8', { weight: '700' }); panel.add(this.rankTxt); }
     // Retar: el amigo juega con las mismas piezas que salieron en esta partida
-    const retar = button(this, 0, 205, 600, 120, vs ? (gano ? 'Regresarle el reto' : 'Retar a otro amigo') : 'Retar a un amigo', 0x7a4ad8,
-      () => compartirReto(this, this.semilla, this.score, this.tiempo, gano), { size: 44 });
-    panel.add(retar);
-    this.tweens.add({ targets: retar, scale: 1.04, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    // (en CrazyGames no: el link del reto lleva a la versión web)
+    if (!CRAZY || vs) {
+      const retar = button(this, 0, 205, 600, 120, vs ? (gano ? 'Regresarle el reto' : 'Retar a otro amigo') : 'Retar a un amigo', 0x7a4ad8,
+        () => compartirReto(this, this.semilla, this.score, this.tiempo, gano), { size: 44 });
+      panel.add(retar);
+      this.tweens.add({ targets: retar, scale: 1.04, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    }
     if (vs) {
       panel.add(button(this, -155, 340, 290, 110, 'Revancha', 0x5ac85a, () => this.scene.restart({ reto: false, vs }), { size: 40 }));
       panel.add(button(this, 155, 340, 290, 110, 'Jugar normal', 0xff8c2b, () => this.scene.restart({ reto: false, modo: null }), { size: 36 }));
     } else {
-      panel.add(button(this, 0, 340, 600, 110, this.tiempo ? 'Otra vez (60 s)' : 'Otra partida', 0x5ac85a, () => this.scene.restart({ reto: false, modo: this.tiempo ? 'tiempo' : null }), { size: 44 }));
-      panel.add(button(this, 0, 465, 600, 100, 'Ir al pueblo', 0xff8c2b, () => this.scene.start('Village'), { size: 38 }));
+      const yo = CRAZY ? 230 : 340;   // sin «Retar a un amigo», los botones suben
+      panel.add(button(this, 0, yo, 600, CRAZY ? 120 : 110, this.tiempo ? 'Otra vez (60 s)' : 'Otra partida', 0x5ac85a, () => this.scene.restart({ reto: false, modo: this.tiempo ? 'tiempo' : null }), { size: 44 }));
+      panel.add(button(this, 0, yo + 125, 600, 100, 'Ir al pueblo', 0xff8c2b, () => this.scene.start('Village'), { size: 38 }));
     }
     if (vs) panel.add(button(this, 0, 465, 600, 100, 'Ir al pueblo', 0x8a6a3a, () => this.scene.start('Village'), { size: 38 }));
     // Más juegos de DarkShadow: debajo de la ventana (y debajo de la oferta del tema del día, si la hay)

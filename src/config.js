@@ -106,6 +106,9 @@ export const DECO_POS = {
 };
 
 export const VERSION = '2.9.5';
+// Versión para CrazyGames (`npm run build:crazy`): sin Shadow, sin cuenta, sin ranking/Reto semanal, sin links a otros sitios
+// y sin mandar datos a nuestros servidores. La partida se guarda solo en el navegador.
+export const CRAZY = import.meta.env.MODE === 'crazy';
 
 // Temas con imágenes (src/assets/img/<tema>_<color>.webp). Los premium se compran con Shadow (nube.js); el Fundador va en su paquete.
 export const TEMAS_IMG = ['neon', 'caramelo', 'cristal', 'galaxia', 'oropuro', 'fundador', 'dragon'];

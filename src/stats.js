@@ -2,9 +2,9 @@
 // Solo se puede AGREGAR a la tabla bloquevilla_eventos (nadie de fuera puede leerla).
 import { esPrueba } from './modoprueba.js';
 import { save, persist } from './save.js';
-import { VERSION } from './config.js';
+import { VERSION, CRAZY } from './config.js';
 
-const URL = 'https://jgpqevmxlfhloaqlmloh.supabase.co/rest/v1/bloquevilla_eventos';
+const URL = CRAZY ? '' : 'https://jgpqevmxlfhloaqlmloh.supabase.co/rest/v1/bloquevilla_eventos';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpncHFldm14bGZobG9hcWxtbG9oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMzA2ODMsImV4cCI6MjEwNzkwNjY4M30.u6A5nuRnxaAmE_Fej66b3rpFvSgIiTlkzhK5wWAseMM';
 
 function uuid() {
@@ -62,7 +62,7 @@ function origen() {
 const apagado = () => {
   const q = location.search;
   const h = location.hostname;
-  return q.includes('capture') || q.includes('nostats') || h === 'localhost' || h === '127.0.0.1' || h === '';
+  return CRAZY || q.includes('capture') || q.includes('nostats') || h === 'localhost' || h === '127.0.0.1' || h === '';
 };
 
 // Todos los eventos guardan de dónde llegó: en esta visita (llegada/campana) y la primera vez que jugó (primera/primeraCampana)
