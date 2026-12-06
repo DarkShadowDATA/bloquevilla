@@ -49,9 +49,15 @@ function setupCapture(game) {
 
 async function start() {
   // Espera la fuente (máximo 1.5 s) para que el texto no cambie de golpe
+  // (la hoja de Google Fonts ya no frena el primer dibujo del HTML: se espera aquí a que llegue y luego a la letra)
+  const hoja = () => new Promise((r) => {
+    const l = document.querySelector('link[href*="fonts.googleapis"]');
+    if (!l || l.media === 'all' || l.sheet) return r();
+    l.addEventListener('load', r); l.addEventListener('error', r);
+  });
   try {
     await Promise.race([
-      Promise.all([document.fonts.load('800 40px Poppins'), document.fonts.load('700 40px Poppins')]),
+      hoja().then(() => Promise.all([document.fonts.load('800 40px Poppins'), document.fonts.load('700 40px Poppins')])),
       new Promise((r) => setTimeout(r, 1500)),
     ]);
   } catch (e) { /* sin fuentes web: usa la del sistema */ }

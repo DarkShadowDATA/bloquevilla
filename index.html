@@ -33,15 +33,39 @@
   <link rel="icon" href="/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&display=swap" rel="stylesheet" />
+  <!-- La letra ya no frena el primer dibujo: se aplica al llegar (main.js espera a que esté lista antes de arrancar el juego) -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <style>
     html, body { margin: 0; height: 100%; background: #0d1033; overflow: hidden; touch-action: none; }
     body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     #game { width: 100%; height: 100%; }
     canvas { display: block; }
+    /* Pantalla de carga instantánea: sale con el HTML, antes de que llegue el código del juego (src/carga-html.js la quita) */
+    #carga { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 22px; background: radial-gradient(circle at 50% 40%, #2a2f7a 0%, #0d1033 70%); transition: opacity .35s; font-family: Poppins, system-ui, sans-serif; }
+    #carga img { width: min(72vw, 420px); height: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+    #carga .carga-txt { color: #fff; font-weight: 700; font-size: clamp(17px, 4.6vw, 24px); letter-spacing: .3px; }
+    #carga .carga-barra { width: min(64vw, 340px); height: 14px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; }
+    #carga .carga-barra i { display: block; height: 100%; width: 8%; border-radius: 99px; background: linear-gradient(90deg, #ffd93d, #ff8a3d);
+      animation: carga-avanza 9s cubic-bezier(.15,.7,.3,1) forwards; }
+    #carga.real .carga-barra i { animation: none; transition: width .25s; }
+    @keyframes carga-avanza { from { width: 8%; } to { width: 88%; } }
+    #carga.fuera { opacity: 0; pointer-events: none; }
   </style>
 </head>
 <body>
+  <div id="carga"><img src="__LOGO_CARGA__" alt="Bloquevilla" /><div class="carga-txt">Cargando…</div><div class="carga-barra"><i></i></div></div>
+  <script>
+    // Idioma del texto de carga: el guardado (Ajustes) o el del navegador. En modo captura (videos) no se muestra.
+    (function () {
+      var c = document.getElementById('carga'), q = location.search, l = (q.match(/[?&]lang=(es|en|pt)/) || [])[1];
+      if (/capture/.test(q)) { c.remove(); return; }
+      try { l = l || (JSON.parse(localStorage.getItem('bloquevilla_v1')) || {}).idioma; } catch (e) {}
+      var n = (navigator.language || 'es').toLowerCase();
+      l = l || (n.indexOf('es') === 0 ? 'es' : n.indexOf('pt') === 0 ? 'pt' : 'en');
+      c.querySelector('.carga-txt').textContent = { es: 'Cargando…', en: 'Loading…', pt: 'Carregando…' }[l] || 'Loading…';
+    })();
+  </script>
   <div id="game"></div>
   <!-- Ventana «Comprar Shadow» del estudio (DSTienda): tarjeta, OXXO, Google Pay y Apple Pay sin salir del juego -->
   <script src="https://darkshadow-studios.com/ds-tienda.js" async></script>

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { progresoCarga, quitarCarga } from '../carga-html.js';
 import { IMAGES, esDePartida } from '../assets.js';
 import { entraDirecto } from '../stats.js';
 import { marcarCargaLista } from '../carga.js';
@@ -30,7 +31,7 @@ export default class Boot extends Phaser.Scene {
 
   preload() {
     const t = txt(this, W / 2, H / 2, 'Cargando...', 44);
-    this.load.on('progress', (p) => t.setText(`Cargando... ${Math.round(p * 100)}%`));
+    this.load.on('progress', (p) => { t.setText(`Cargando... ${Math.round(p * 100)}%`); progresoCarga(p); });
     // Si una imagen falla, se usa la versión dibujada con código
     this.load.on('loaderror', (file) => console.warn('No se pudo cargar', file.key));
     // Si va directo a jugar, solo se baja lo de la partida y el resto en segundo plano (escena Fondo);
@@ -47,5 +48,6 @@ export default class Boot extends Phaser.Scene {
     if (D.vs) limpiarLink();
     if (this.todo) marcarCargaLista(); else this.scene.launch('Fondo');
     this.scene.start(D.k, D.d);
+    quitarCarga();   // pantalla de carga del HTML
   }
 }

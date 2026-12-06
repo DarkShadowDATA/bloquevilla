@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 
 // Desde 2.6 el juego ya no va en un solo archivo: dist/index.html carga el código y las imágenes van aparte en dist/assets
 // (con nombre que cambia en cada versión y caché larga), para que en el celular empiece a jugar sin bajar todo el juego.
@@ -38,12 +39,21 @@ const sinAnalitica = () => ({
   },
 });
 
+// Logo de la pantalla de carga de index.html, metido dentro del HTML (carga/logo.webp, 560 px) para que salga sin esperar nada.
+const logoCarga = () => ({
+  name: 'logo-carga',
+  transformIndexHtml(html) {
+    const b64 = readFileSync(fileURLToPath(new URL('./carga/logo.webp', import.meta.url))).toString('base64');
+    return html.replace('__LOGO_CARGA__', 'data:image/webp;base64,' + b64);
+  },
+});
+
 export default defineConfig(({ mode }) => {
   const crazy = mode === 'crazy';
   return {
     base: crazy ? './' : '/',
     publicDir: crazy ? 'crazy/public' : 'public',
-    plugins: crazy ? [sinEstudio(), sinAnalitica()] : [],
+    plugins: crazy ? [logoCarga(), sinEstudio(), sinAnalitica()] : [logoCarga()],
     build: { target: 'es2019', chunkSizeWarningLimit: 4000, assetsInlineLimit: 2048, outDir: crazy ? 'dist-crazy' : 'dist' },
   };
 });
