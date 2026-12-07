@@ -4,7 +4,7 @@ import { save } from '../save.js';
 import { confetti, marco, backBtn, UI } from '../ui.js';
 import { sfx } from '../sfx.js';
 import { txt, background, icon, button, toast } from '../ui.js';
-import { NIVELES, MUNDOS, JEFES, META_ESTRELLAS, PREMIO_META, mundoDe, textoObjetivo, iconoObjetivo, desbloqueado, estrellasTotales, metaLista, cobrarMeta } from '../aventura.js';
+import { NIVELES, MUNDOS, JEFES, META_ESTRELLAS, PREMIO_META, mundoDe, textoObjetivo, iconoObjetivo, desbloqueado, estrellasTotales, metaLista, cobrarMeta, EXTRAS, PREMIO_EXTRA, extraDe, extraHecho } from '../aventura.js';
 
 // Mapa de niveles: un camino en zigzag que sube; se desplaza con el dedo
 const PASO = 210;
@@ -140,16 +140,18 @@ export default class Aventura extends Phaser.Scene {
     const panel = this.add.container(W / 2, 960).setScale(0.3);
     layer.add(panel);
     const g = this.add.graphics();
-    marco(g, -400, -370, 800, 710, 0x6a3ab8);
+    marco(g, -400, -370, 800, 790, 0x6a3ab8);
     panel.add(g);
-    panel.add(this.add.rectangle(0, 0, 800, 710).setInteractive());
+    panel.add(this.add.rectangle(0, 25, 800, 790).setInteractive());
     panel.add(txt(this, 0, -300, `Nivel ${i + 1}`, 70, '#46286e'));
     panel.add(txt(this, 0, -225, `${def.nombre} · ${mundoDe(i).nombre}`, 36, '#8c7aa0', { weight: '700' }));
     panel.add(icon(this, 0, -100, iconoObjetivo(def, this), def.t === 'jefe' ? 190 : 130));
     panel.add(txt(this, 0, 20, textoObjetivo(def), 46, '#2a7a4a'));
     panel.add(txt(this, 0, 85, `con ${def.p} piezas o menos`, 34, '#8c7aa0', { weight: '700' }));
-    panel.add(txt(this, 0, 140, def.t === 'jefe' ? `Tiene ${def.n} de vida y ${JEFES[def.jefe.id].dice} cada ${def.jefe.cada} piezas` : def.raras ? 'En este nivel salen piezas raras' : '3 estrellas si te sobran muchas piezas', 28, '#8c7aa0', { weight: '600' }));
-    panel.add(button(this, 0, 255, 560, 130, 'Jugar', 0x5ac85a, () => this.scene.start('Game', { reto: false, nivel: i }), { size: 60 }));
+    panel.add(txt(this, 0, 140, def.t === 'jefe' ? `Tiene ${def.n} de vida y ${JEFES[def.jefe.id].dice} cada ${def.jefe.cada} piezas` : def.t === 'combo' ? 'Combo = limpiar líneas en jugadas seguidas' : def.raras ? 'En este nivel salen piezas raras' : '3 estrellas si te sobran muchas piezas', 28, '#8c7aa0', { weight: '600' }));
+    const hecho = extraHecho(i);
+    panel.add(txt(this, 0, 200, `${hecho ? '⭐' : '☆'} Extra: ${EXTRAS[extraDe(i)]}${hecho ? ' · ✔' : ` · +${PREMIO_EXTRA} ladrillos`}`, 30, hecho ? '#c8902a' : '#6a3ab8', { weight: '800' }));
+    panel.add(button(this, 0, 320, 560, 130, 'Jugar', 0x5ac85a, () => this.scene.start('Game', { reto: false, nivel: i }), { size: 60 }));
     this.tweens.add({ targets: panel, scale: 1, duration: 340, ease: 'Back.Out' });
   }
 }

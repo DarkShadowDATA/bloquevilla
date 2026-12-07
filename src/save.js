@@ -24,7 +24,8 @@ const DEFAULT = {
   proximos: [],
   jugador: null,
   peligros: { bomba: false, hielo: false },
-  aventura: { estrellas: [] },
+  aventura: { estrellas: [], extras: [] },
+  topClasico: [],   // las 5 mejores partidas del modo normal (solo en este navegador)
   apodo: null,
   rankingCobrado: null,
   retoSemanal: { cobrado: null, oro: 0, plata: 0, bronce: 0, top10: 0 },   // premios del Reto semanal (solo del juego)
@@ -93,6 +94,9 @@ export function mergeSaves(local, nube) {
   const e1 = out.aventura.estrellas || [], e2 = (otro.aventura && otro.aventura.estrellas) || [];
   out.aventura.estrellas = Array.from({ length: Math.max(e1.length, e2.length) }, (_, i) => Math.max(e1[i] || 0, e2[i] || 0));
   out.aventura.meta150 = !!(out.aventura.meta150 || (otro.aventura && otro.aventura.meta150));
+  const x1 = out.aventura.extras || [], x2 = (otro.aventura && otro.aventura.extras) || [];
+  out.aventura.extras = Array.from({ length: Math.max(x1.length, x2.length) }, (_, i) => !!(x1[i] || x2[i]));
+  out.topClasico = [...(out.topClasico || []), ...(otro.topClasico || [])].sort((a, b) => b - a).filter((v, i, a) => a.indexOf(v) === i).slice(0, 5);
   out.aventura.vistos = { ...((otro.aventura && otro.aventura.vistos) || {}), ...(out.aventura.vistos || {}) };
   out.apoyo = Math.max(out.apoyo || 0, otro.apoyo || 0);
   out.comunidad = { ...(otro.comunidad || {}), ...(out.comunidad || {}) };

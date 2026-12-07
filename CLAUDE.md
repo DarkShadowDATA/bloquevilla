@@ -63,3 +63,9 @@
 - Con ratón la pieza va centrada en el cursor; con el dedo sigue arriba del dedo (`startDrag`, `p.wasTouch`). Sombra de caída al 55 % con borde blanco. Imán en `targetFor`: si en la casilla más cercana no cabe, prueba la vecina a menos de 0.9 casillas (solo perdona la puntería).
 - Martillo/Bomba/Rayo marcan su área (`apuntar`, `areaPoder`): con ratón al pasar, con el dedo al dejarlo puesto y moverlo; se usan al soltar sobre el tablero (`soltarPoder` → `onBoardTap`). Girar pone una flecha ↻ sobre cada pieza (`flechasGirar`) y con ratón muestra cómo quedará; gira 1 vez a la derecha (NO «girar hasta que te guste», Alejandro 6 dic).
 - Fuego/arcoíris del combo más suaves; en la guía la pieza baja desde arriba de su lugar y ya no tapa el texto.
+
+## Ideas de PinkiMaster (desde 2.9.8, foro de itch, 7 dic)
+- Combo en Aventura: guía `combo` (`src/guia.js`, sale la 1.ª vez por `AVISO_NUEVO`), pista `PISTA_COMBO` al empezar cada nivel de combo, la barra dice «· ahora xN», aviso antes de perderlo y «Se perdió el combo».
+- Combos grandes (x4+) o 3+ líneas: `explosionGrande` (anillos, destello y bloquecitos volando; < 1 s).
+- Modo normal y Contrarreloj: el récord se ve como meta («Récord X · faltan Y») y avisa «¡NUEVO RÉCORD!» al pasarlo (`pintarRecord`). `save.topClasico` = 5 mejores del modo normal (local); al terminar: «¡Tu 2.ª mejor partida!».
+- Aventura: cada nivel tiene un **reto extra** opcional y distinto (`EXTRAS`, `extraDe`, `cobrarExtra` en `src/aventura.js`): 2 o 3 líneas a la vez, combo x3, tablero limpio, sin poderes o bloque dorado. +15 ladrillos la primera vez que se gana cumpliéndolo (`save.aventura.extras`). No cambia lo que se pide para ganar ni las estrellas.

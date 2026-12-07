@@ -127,7 +127,39 @@ export const AVISO_NUEVO = [
   ['cadena', (d) => tiene(d, 'V') || tiene(d, 'H'), 'CADENAS: ↕ se rompe con su columna y ↔ con su fila'],
   ['hueco', (d) => tiene(d, '#'), 'HUECOS: ahí no cabe nada, pero la línea se completa igual'],
   ['raras', (d) => d.raras, 'PIEZAS RARAS: cruces, diagonales y esquinas grandes'],
+  ['combo', (d) => d.t === 'combo', 'COMBO: limpia líneas en jugadas seguidas'],
 ];
+
+// Cómo se sube el combo (para la pista de los niveles de combo; foro de itch, 7 dic: no se entendía)
+export const PISTA_COMBO = 'Limpia líneas en jugadas seguidas: cada una sube el combo. Si pasan 3 piezas sin limpiar, vuelve a x0.';
+
+// Reto extra de cada nivel: opcional y distinto de nivel en nivel, para que no se sientan iguales (foro de itch, 7 dic).
+// No cambia lo que se pide para ganar ni las estrellas: solo da ladrillos la primera vez que se cumple.
+export const EXTRAS = {
+  doble: 'Limpia 2 líneas de una vez',
+  triple: 'Limpia 3 líneas de una vez',
+  combo3: 'Llega a combo x3',
+  limpio: 'Deja el tablero limpio',
+  sinpoder: 'Gana sin usar poderes',
+  oro: 'Limpia un bloque dorado',
+};
+export const PREMIO_EXTRA = 15;   // ladrillos, la primera vez
+const CICLO_EXTRA = ['doble', 'sinpoder', 'combo3', 'oro', 'triple', 'limpio'];
+export function extraDe(i) {
+  const def = NIVELES[i];
+  let e = CICLO_EXTRA[(i * 5 + 1) % CICLO_EXTRA.length];
+  if (e === 'combo3' && def.t === 'combo') e = 'triple';
+  if (e === 'oro' && def.t === 'oro') e = 'doble';
+  return e;
+}
+export const extraHecho = (i) => !!(save.aventura.extras || [])[i];
+export function cobrarExtra(i) {
+  if (extraHecho(i)) return 0;
+  (save.aventura.extras || (save.aventura.extras = []))[i] = true;
+  save.bricks += PREMIO_EXTRA;
+  persist();
+  return PREMIO_EXTRA;
+}
 
 export const PREMIO_ESTRELLAS = [0, 10, 15, 25];   // ladrillos por 1, 2, 3 estrellas (la primera vez)
 export const META_ESTRELLAS = 150;                 // premio grande al juntar 150 de las 180

@@ -26,7 +26,7 @@ import { empezarPrueba, terminarPrueba, precioTema } from '../prueba.js';
 import { pozoNew, pozoPlay } from '../pozo-core.js';
 import { terminarPozo } from '../pozo.js';
 import { mostrarGuia, guiaVista } from '../guia.js';
-import { NIVELES, JEFES, AVISO_NUEVO, textoObjetivo, iconoObjetivo, calcularEstrellas, guardarResultado } from '../aventura.js';
+import { NIVELES, JEFES, AVISO_NUEVO, textoObjetivo, iconoObjetivo, calcularEstrellas, guardarResultado, PISTA_COMBO, EXTRAS, PREMIO_EXTRA, extraDe, extraHecho, cobrarExtra } from '../aventura.js';
 
 export default class Game extends Phaser.Scene {
   constructor() { super('Game'); }
@@ -216,6 +216,24 @@ export default class Game extends Phaser.Scene {
     this.tweens.add({ targets: m, x: W / 2 + 30, y: 860, duration: 1100, ease: 'Sine.InOut', yoyo: false, repeat: -1, repeatDelay: 450, hold: 250,
       onRepeat: () => m.setPosition(x0, y0) });
     this.manitaObj = m;
+  }
+
+  pintarRecord() {
+    const rec = this.tiempo ? save.tiempo.record : save.record;
+    if (this.score > rec) {
+      this.recordText.setText(`¡Nuevo récord! ${this.score.toLocaleString('es-MX')}`).setColor('#ffd93d');
+      if (!this.recordRoto && !this.over) {
+        this.recordRoto = true;
+        this.time.delayedCall(450, () => {
+          if (this.over) return;
+          floatText(this, W / 2, BY - 30, '¡NUEVO RÉCORD!', 76, '#ffd93d', '#6a3a08');
+          confetti(this, W / 2, 420, 50);
+          sfx.build();
+        });
+      }
+    } else {
+      this.recordText.setText(`${this.tiempo ? `Récord 60 s: ${rec.toLocaleString('es-MX')}` : `Récord ${rec.toLocaleString('es-MX')}`} · faltan ${(rec - this.score).toLocaleString('es-MX')}`);
+    }
   }
 
   // ---------- Construcción de la pantalla ----------
@@ -514,7 +532,13 @@ export default class Game extends Phaser.Scene {
       this.miss = 0;
     } else {
       this.miss += 1;
+      const tenia = this.combo;
       if (this.miss >= COMBO_GRACE) this.combo = 0;
+      // en niveles de combo se avisa antes y cuando se pierde (foro de itch: no se entendía cómo subirlo)
+      if (this.av && this.av.def.t === 'combo' && !this.av.fin && tenia >= 1) {
+        if (this.combo === 0) floatText(this, W / 2, BY + 120, 'Se perdió el combo: vuelve a x0', 52, '#ff9a7a', '#3a0a0a');
+        else if (this.miss === COMBO_GRACE - 1) toast(this, '¡Limpia una línea con la próxima pieza o pierdes el combo!', 1655, 2200);
+      }
     }
     this.updateComboText();
 
@@ -551,6 +575,7 @@ export default class Game extends Phaser.Scene {
     if (this.av && this.av.def.t === 'jefe') this.golpeJefe(n + (this.combo >= 2 ? this.combo - 1 : 0), x, y);
     if (oros.length) this.premioOro(oros);
     if (this.av) { this.avSumar('oro', oros.length); this.avSumar('lineas', n); if (this.combo >= 2) this.avMax('combo', this.combo); }
+    if (this.av) { if (n >= 2) this.marcarExtra('doble'); if (n >= 3) this.marcarExtra('triple'); if (this.combo >= 3) this.marcarExtra('combo3'); if (oros.length) this.marcarExtra('oro'); }
     this.mision('lineas', n); this.mision('oro', oros.length); if (this.combo >= 2) this.mision('combo', this.combo);
     this.addBricks(bricks, x, y);
     sfx.clear(this.combo);
@@ -567,6 +592,8 @@ export default class Game extends Phaser.Scene {
     } else if (n >= 2) {
       this.cameras.main.shake(150, 0.004);
     }
+    // combos grandes (x4 en adelante) o 3+ líneas a la vez: explosión más vistosa (foro de itch, 7 dic)
+    if (this.combo >= 4 || n >= 3) this.explosionGrande(x, y, Math.max(this.combo, n + 1));
 
     this.linesTotal += n;
     if (this.tiempo && this.tiempoOn) this.sumarTiempo(n * TIEMPO.porLinea, x, y);
@@ -578,6 +605,7 @@ export default class Game extends Phaser.Scene {
     }
 
     if (this.board.every((row) => row.every((v) => !v || v === 'hueco'))) {
+      if (this.av) this.marcarExtra('limpio');
       this.time.delayedCall(350, () => {
         floatText(this, W / 2, 860, '¡TABLERO LIMPIO!', 90, '#7ef0ff');
         this.cameras.main.flash(220, 200, 255, 255);
@@ -656,7 +684,31 @@ export default class Game extends Phaser.Scene {
     this.sparks.explode(18, W / 2, 860);
   }
 
+  // Explosión de los combos grandes: anillos de color, destello y bloquecitos que salen volando (todo dura < 1 s)
+  explosionGrande(x, y, nivel) {
+    if (window.__capture && !this.sparks) return;
+    const cx = Phaser.Math.Clamp(x, BX + 90, BX + N * CELL - 90), cy = Phaser.Math.Clamp(y, BY + 90, BY + N * CELL - 90);
+    const arco = nivel >= 6, anillos = arco ? 3 : 2;
+    for (let k = 0; k < anillos; k++) {
+      const col = arco ? Phaser.Display.Color.HSVToRGB(k / anillos, 0.75, 1).color : (k ? 0xff6a2b : 0xffc23d);
+      const ring = this.add.circle(cx, cy, 30).setStrokeStyle(14 - k * 3, col, 0.95).setDepth(165);
+      this.tweens.add({ targets: ring, scale: 8 + Math.min(nivel, 8), alpha: 0, delay: k * 90, duration: 540, ease: 'Cubic.Out', onComplete: () => ring.destroy() });
+    }
+    const fl = this.add.circle(cx, cy, 70, 0xffffff, 0.85).setDepth(164).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: fl, scale: 3, alpha: 0, duration: 280, onComplete: () => fl.destroy() });
+    this.sparks.explode(14 + Math.min(nivel, 8) * 3, cx, cy);
+    const TEXS = ['block_red', 'block_orange', 'block_yellow', 'block_green', 'block_blue', 'block_purple'].filter((k) => this.textures.exists(k));
+    const cuantos = Math.min(6 + nivel * 2, 22);
+    for (let i = 0; i < cuantos && TEXS.length; i++) {
+      const a = (i / cuantos) * Math.PI * 2 + Math.random() * 0.3, d = 230 + Math.random() * 170 + Math.min(nivel, 8) * 18;
+      const b = this.add.image(cx, cy, TEXS[i % TEXS.length]).setDisplaySize(46, 46).setDepth(166);
+      this.tweens.add({ targets: b, x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, angle: Phaser.Math.Between(-360, 360), alpha: 0, scaleX: b.scaleX * 0.4, scaleY: b.scaleY * 0.4, duration: 650 + Math.random() * 220, ease: 'Cubic.Out', onComplete: () => b.destroy() });
+    }
+    if (nivel >= 6) this.cameras.main.shake(260, 0.012);
+  }
+
   updateComboText() {
+    if (this.av && this.av.def.t === 'combo') this.avPintar();
     if (!this.comboText) this.comboText = txt(this, W / 2, this.tiempo ? 1790 : 345, '', 30, '#ffd93d', { weight: '800' }).setDepth(50);
     this.comboText.setText(this.combo >= 2 && !this.reto && !this.av ? `Combo x${this.combo} activo` : '');
     if (this.fire) {
@@ -706,6 +758,9 @@ export default class Game extends Phaser.Scene {
   addScore(n) {
     this.score += n;
     this.scoreText.setText(this.score.toLocaleString('es-MX'));
+    // Modo normal y Contrarreloj: el récord se ve como meta («faltan …») y avisa al superarlo (foro de itch, 7 dic)
+    if (this.persigue === undefined) this.persigue = !this.vs && !this.reto && !this.av && !this.pozo && this.nivel == null && (this.tiempo ? save.tiempo.record : save.record) > 0;
+    if (this.persigue) this.pintarRecord();
     if (this.av && this.av.def.t === 'puntos') this.avPintar();
     if (this.vs && !this.superado && this.score > this.vs.p) {
       this.superado = true;
@@ -972,6 +1027,7 @@ export default class Game extends Phaser.Scene {
   }
 
   consume(i) {
+    if (this.av) this.av.poderUsado = true;
     this.time.delayedCall(350, () => this.guardarPartida());
     this.powers.splice(i, 1);
     if (this.mode) this.cancelMode();
@@ -1211,7 +1267,7 @@ export default class Game extends Phaser.Scene {
   // ---------- Modo Aventura ----------
   iniciarAventura() {
     const def = NIVELES[this.nivel];
-    this.av = { def, progreso: 0, usadas: 0, fin: false };
+    this.av = { def, progreso: 0, usadas: 0, fin: false, extra: extraDe(this.nivel), extraOk: false, poderUsado: false };
     this.linesTotal = ['bombas', 'hielo'].includes(def.t) ? PELIGRO.desdeLineas : 0;
     this.nextOffer = this.linesTotal + 6;
     // tablero inicial del nivel
@@ -1237,6 +1293,9 @@ export default class Game extends Phaser.Scene {
     this.avPiezas = txt(this, BX + N * CELL + 6, y, '', 30, '#ffd93d', { ox: 1 }).setDepth(6);
     this.avPintar();
     this.time.delayedCall(350, () => toast(this, `${def.nombre}: ${textoObjetivo(def)}`, 1655, 2600));
+    // pista de cómo se hace el combo (siempre en los niveles de combo) y el reto extra del nivel
+    if (def.t === 'combo') this.time.delayedCall(3050, () => { if (!this.av.fin) toast(this, PISTA_COMBO, 1655, 4200); });
+    if (!extraHecho(this.nivel)) this.time.delayedCall(def.t === 'combo' ? 7400 : 3050, () => { if (!this.av.fin) toast(this, `⭐ Extra: ${EXTRAS[this.av.extra]} (+${PREMIO_EXTRA} ladrillos)`, 1655, 2600); });
     const tieneB = (ch) => (def.plantilla || []).some((row) => row.includes(ch));
     const peligro = !window.__capture && ((tieneB('B') && !save.peligros.bomba && 'bomba') || (tieneB('I') && !save.peligros.hielo && 'hielo'));
     if (peligro) { save.peligros[peligro] = true; persist(); this.time.delayedCall(900, () => mostrarGuia(this, peligro, { auto: true })); }
@@ -1333,7 +1392,8 @@ export default class Game extends Phaser.Scene {
     const val = def.t === 'puntos' ? this.score : progreso;
     const meta = def.t === 'puntos' ? def.n.toLocaleString('es-MX') : def.n;
     const ahora = def.t === 'puntos' ? Math.min(val, def.n).toLocaleString('es-MX') : Math.min(val, def.n);
-    this.avTxt.setText(def.t === 'jefe' ? `${JEFES[def.jefe.id].nombre}  ❤ ${Math.max(0, def.n - progreso)}/${def.n}` : `${textoObjetivo(def)}  ${ahora}/${meta}`);
+    this.avTxt.setText(def.t === 'jefe' ? `${JEFES[def.jefe.id].nombre}  ❤ ${Math.max(0, def.n - progreso)}/${def.n}`
+      : def.t === 'combo' ? `${textoObjetivo(def)} · ahora x${this.combo || 0}` : `${textoObjetivo(def)}  ${ahora}/${meta}`);
     const quedan = def.p - usadas;
     this.avPiezas.setText(`${quedan} piezas`).setColor(quedan <= 3 ? '#ff7a7a' : '#ffd93d');
   }
@@ -1358,6 +1418,14 @@ export default class Game extends Phaser.Scene {
       toast(this, `✔ Misión cumplida: ${textoMision(m)}`, 268, 1800);
       sfx.build();
     }));
+  }
+
+  // Reto extra del nivel: se marca al cumplirlo y se cobra al ganar
+  marcarExtra(tipo) {
+    if (!this.av || this.av.fin || this.av.extraOk || this.av.extra !== tipo) return;
+    this.av.extraOk = true;
+    this.time.delayedCall(500, () => { if (!this.over) floatText(this, W / 2, BY + 60, `⭐ ¡Reto extra! ${EXTRAS[tipo]}`, 46, '#ffd93d', '#4a2a08'); });
+    sfx.coin();
   }
 
   avSumar(tipo, n) {
@@ -1390,11 +1458,13 @@ export default class Game extends Phaser.Scene {
     const { def, usadas } = this.av;
     this.av.fin = true;
     const estrellas = gano ? calcularEstrellas(usadas, def.p, def.t) : 0;
+    if (gano && this.av.extra === 'sinpoder' && !this.av.poderUsado) this.av.extraOk = true;
+    this.av.premioExtra = gano && this.av.extraOk ? cobrarExtra(this.nivel) : 0;
     const antes = (save.aventura.estrellas || [])[this.nivel] || 0;
     const premio = gano ? guardarResultado(this.nivel, estrellas) : 0;
     this.mision('estrellas', Math.max(0, estrellas - antes)); this.mision('partidas', 1); this.mision('puntos', this.score);
-    if (premio) { this.brickChip.setValue(save.bricks); }
-    track('aventura', { nivel: this.nivel + 1, gano, estrellas, piezas: usadas, puntos: this.score });
+    if (premio || this.av.premioExtra) { this.brickChip.setValue(save.bricks); }
+    track('aventura', { nivel: this.nivel + 1, gano, estrellas, piezas: usadas, puntos: this.score, extra: this.av.extra, extraOk: this.av.extraOk });
     if (gano) { sfx.build(); confetti(this, W / 2, 600, 100); this.cameras.main.flash(200, 255, 240, 160); }
     else { sfx.over(); for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (this.sprites[r][c]) this.sprites[r][c].setTint(0x777788); }
     this.time.delayedCall(gano ? 900 : 700, () => this.resumenAventura(gano, estrellas, premio, titulo));
@@ -1406,7 +1476,7 @@ export default class Game extends Phaser.Scene {
     const panel = this.add.container(W / 2, 900).setScale(0.3);
     layer.add(panel);
     const g = this.add.graphics();
-    marco(g, -420, -440, 840, 890, gano ? 0x2a7a3a : 0xaa5a1e);
+    marco(g, -420, -440, 840, 940, gano ? 0x2a7a3a : 0xaa5a1e);
     panel.add(g);
     panel.add(txt(this, 0, -360, gano ? `¡Nivel ${this.nivel + 1} superado!` : titulo, 62, '#46286e'));
     panel.add(txt(this, 0, -290, NIVELES[this.nivel].nombre, 34, '#8c7aa0', { weight: '700' }));
@@ -1432,15 +1502,18 @@ export default class Game extends Phaser.Scene {
       panel.add(txt(this, 0, -10, textoObjetivo(NIVELES[this.nivel]), 38, '#c84a4a', { weight: '700' }));
       panel.add(txt(this, 0, 50, '¡Inténtalo de nuevo!', 32, '#8c7aa0', { weight: '700' }));
     }
+    // reto extra del nivel
+    const ex = this.av.extra, exOk = extraHecho(this.nivel);
+    panel.add(txt(this, 0, 120, `${exOk ? '⭐' : '☆'} Extra: ${EXTRAS[ex]}${this.av.premioExtra ? ` · +${this.av.premioExtra} ladrillos` : exOk ? ' · ✔' : ''}`, 30, exOk ? '#c8902a' : '#8c7aa0', { weight: '800' }));
     const siguiente = this.nivel + 1 < NIVELES.length;
     if (gano && siguiente) {
-      panel.add(button(this, 0, 180, 600, 120, `Nivel ${this.nivel + 2}`, 0x5ac85a, () => this.scene.restart({ reto: false, nivel: this.nivel + 1 })));
+      panel.add(button(this, 0, 225, 600, 120, `Nivel ${this.nivel + 2}`, 0x5ac85a, () => this.scene.restart({ reto: false, nivel: this.nivel + 1 })));
     } else {
-      panel.add(button(this, 0, 180, 600, 120, 'Reintentar', 0x5ac85a, () => this.scene.restart({ reto: false, nivel: this.nivel, intento: Math.floor(Math.random() * 1000) })));
+      panel.add(button(this, 0, 225, 600, 120, 'Reintentar', 0x5ac85a, () => this.scene.restart({ reto: false, nivel: this.nivel, intento: Math.floor(Math.random() * 1000) })));
     }
-    panel.add(button(this, 0, 320, 600, 110, 'Mapa de niveles', 0x6a3ab8, () => this.scene.start('Aventura'), { size: 42 }));
+    panel.add(button(this, 0, 365, 600, 110, 'Mapa de niveles', 0x6a3ab8, () => this.scene.start('Aventura'), { size: 42 }));
     // debajo de la ventana, sin tapar «Nivel siguiente» ni «Reintentar»
-    const mj = botonMasJuegos(this, 0, 560, 520, 80, 30);
+    const mj = botonMasJuegos(this, 0, 600, 520, 80, 30);
     if (mj) panel.add(mj);
     this.tweens.add({ targets: panel, scale: 1, duration: 380, ease: 'Back.Out' });
   }
@@ -1756,6 +1829,14 @@ export default class Game extends Phaser.Scene {
       if (newRecord) save.tiempo.record = this.score;
       save.tiempo.partidas += 1;
     } else if (newRecord) save.record = this.score;
+    // las 5 mejores partidas del modo normal (para «tu 2.ª mejor partida»)
+    this.puestoTop = null;
+    if (!this.tiempo && !this.vs && this.score > 0) {
+      const top = (save.topClasico && save.topClasico.length) ? save.topClasico : (recordPrev > 0 ? [recordPrev] : []);
+      const puesto = top.filter((v) => v > this.score).length + 1;
+      if (puesto <= 5) this.puestoTop = puesto;
+      save.topClasico = [...top, this.score].sort((a, b) => b - a).slice(0, 5);
+    }
     save.games += 1;
     save.partida = null;
     terminarPrueba();
@@ -1809,6 +1890,8 @@ export default class Game extends Phaser.Scene {
       const rec = txt(this, 0, -90, '¡NUEVO RÉCORD!', 46, '#e0901a', { stroke: '#ffffff', strokeW: 6 });
       panel.add(rec);
       this.tweens.add({ targets: rec, scale: 1.1, duration: 400, yoyo: true, repeat: -1 });
+    } else if (this.puestoTop && this.puestoTop > 1) {
+      panel.add(txt(this, 0, -90, `¡Tu ${this.puestoTop}.ª mejor partida! · Récord: ${save.record.toLocaleString('es-MX')}`, 34, '#2a9a4a', { weight: '800' }));
     } else {
       panel.add(txt(this, 0, -90, `Récord${this.tiempo ? ' 60 s' : ''}: ${(this.tiempo ? save.tiempo.record : save.record).toLocaleString('es-MX')}`, 36, '#8c7aa0', { weight: '700' }));
     }
