@@ -105,7 +105,7 @@ export const DECO_POS = {
   fuente: [[548, 1335, 210]],
 };
 
-export const VERSION = '2.9.6';
+export const VERSION = '2.9.7';
 // Versión para CrazyGames (`npm run build:crazy`): sin Shadow, sin cuenta, sin ranking/Reto semanal, sin links a otros sitios
 // y sin mandar datos a nuestros servidores. La partida se guarda solo en el navegador.
 export const CRAZY = import.meta.env.MODE === 'crazy';

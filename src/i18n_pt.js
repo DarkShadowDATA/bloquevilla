@@ -105,7 +105,7 @@ export default {
   'Juega 1 Contrarreloj de 60 s': 'Jogue 1 Contra o Relógio de 60 s', 'Completa el Reto del día': 'Complete o Desafio do dia', '{} h {} min': '{} h {} min', '{} min': '{} min',
   // Poderes
   'Martillo': 'Martelo', 'Rompe 1 bloque': 'Quebra 1 bloco', 'Toca un bloque para romperlo': 'Toque num bloco para quebrá-lo', 'Girar': 'Girar', 'Rota una pieza': 'Gira uma peça',
-  'Toca una pieza para girarla': 'Toque numa peça para girá-la', 'Cambio': 'Troca', 'Te da 3 piezas nuevas': 'Dá 3 peças novas', 'Bomba': 'Bomba',
+  'Toca una pieza para girarla': 'Toque numa peça para girá-la', 'Toca una pieza: gira a la derecha ↻': 'Toque numa peça: ela gira para a direita ↻', 'Cambio': 'Troca', 'Te da 3 piezas nuevas': 'Dá 3 peças novas', 'Bomba': 'Bomba',
   'Limpia un área de 3x3': 'Limpa uma área 3x3', 'Toca dónde explotar la bomba': 'Toque onde a bomba vai explodir', 'Comodín': 'Coringa',
   '3 piezas de un solo bloque': '3 peças de um só bloco', 'Rayo': 'Raio', 'Limpia una fila y una columna': 'Limpa uma linha e uma coluna',
   'Toca una casilla: cae el rayo': 'Toque numa casa: cai o raio', 'Deshacer': 'Desfazer', 'Regresa tu última jugada': 'Volta sua última jogada',

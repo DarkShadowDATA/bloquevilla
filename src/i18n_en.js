@@ -107,7 +107,7 @@ export default {
   'Juega 1 Contrarreloj de 60 s': 'Play one 60 s Time Attack', 'Completa el Reto del día': 'Complete the Daily Challenge', '{} h {} min': '{} h {} min', '{} min': '{} min',
   // Poderes
   'Martillo': 'Hammer', 'Rompe 1 bloque': 'Breaks 1 block', 'Toca un bloque para romperlo': 'Tap a block to break it', 'Girar': 'Rotate', 'Rota una pieza': 'Rotates a piece',
-  'Toca una pieza para girarla': 'Tap a piece to rotate it', 'Cambio': 'Swap', 'Te da 3 piezas nuevas': 'Gives you 3 new pieces', 'Bomba': 'Bomb',
+  'Toca una pieza para girarla': 'Tap a piece to rotate it', 'Toca una pieza: gira a la derecha ↻': 'Tap a piece: it turns right ↻', 'Cambio': 'Swap', 'Te da 3 piezas nuevas': 'Gives you 3 new pieces', 'Bomba': 'Bomb',
   'Limpia un área de 3x3': 'Clears a 3x3 area', 'Toca dónde explotar la bomba': 'Tap where the bomb should explode', 'Comodín': 'Wildcard',
   '3 piezas de un solo bloque': '3 single-block pieces', 'Rayo': 'Lightning', 'Limpia una fila y una columna': 'Clears a row and a column',
   'Toca una casilla: cae el rayo': 'Tap a cell: lightning strikes', 'Deshacer': 'Undo', 'Regresa tu última jugada': 'Takes back your last move',

@@ -125,8 +125,8 @@ export default class Game extends Phaser.Scene {
     const flame = (tint) => this.add.particles(0, 0, 'fx_dot', {
       emitZone: { type: 'edge', source: edge, quantity: 140 },
       lifespan: { min: 450, max: 950 }, speedY: { min: -380, max: -120 }, speedX: { min: -60, max: 60 },
-      scale: { start: 2.0, end: 0.1 }, alpha: { start: 0.85, end: 0 }, tint, blendMode: 'ADD',
-      frequency: 8, quantity: 3, emitting: false,
+      scale: { start: 1.3, end: 0.1 }, alpha: { start: 0.55, end: 0 }, tint, blendMode: 'ADD',
+      frequency: 8, quantity: 1, emitting: false,   // más suave (foro de itch: distraía)
     }).setDepth(3);
     this.fire = flame([0xff4e1f, 0xff9a2e, 0xffd84a]);
     this.rainbow = flame([0xff5a5f, 0xffa62b, 0xffd93d, 0x6bcb77, 0x4d96ff, 0x9b5de5, 0xf15bb5]);
@@ -239,7 +239,13 @@ export default class Game extends Phaser.Scene {
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) g.fillRoundedRect(BX + c * CELL + 5, BY + r * CELL + 5, CELL - 10, CELL - 10, 14);
     this.modeFrame = this.add.graphics().setDepth(4);
     this.ghost = this.add.graphics().setDepth(6);
-    this.add.zone(BX, BY, N * CELL, N * CELL).setOrigin(0).setInteractive().on('pointerdown', (p) => this.onBoardTap(p));
+    // Poderes de casilla: al pasar el ratón (o al dejar el dedo y moverlo) se marca el área; se usa al soltar sobre el tablero
+    this.areaG = this.add.graphics().setDepth(12);
+    this.add.zone(BX, BY, N * CELL, N * CELL).setOrigin(0).setInteractive().on('pointerdown', (p) => {
+      if (!this.mode || this.mode.target !== 'cell' || this.busy) return;
+      this.apuntando = true;
+      this.apuntar(p);
+    });
   }
 
   buildTray() {
@@ -396,7 +402,8 @@ export default class Game extends Phaser.Scene {
       if (this.mode.id === 'girar') this.applyGirar(piece);
       return;
     }
-    this.drag = { piece, offY: (piece.rows * CELL) / 2 + 110 };
+    // Con el dedo la pieza va arriba del dedo (si no, el dedo la tapa); con el ratón, centrada en el cursor (foro de itch, 6 dic)
+    this.drag = { piece, offY: p.wasTouch ? (piece.rows * CELL) / 2 + 110 : 0 };
     piece.c.setDepth(40);
     this.tweens.killTweensOf(piece.c);
     this.tweens.add({ targets: piece.c, scale: CELL / TRAY_CELL, duration: 120, ease: 'Back.Out' });
@@ -405,15 +412,24 @@ export default class Game extends Phaser.Scene {
   }
 
   targetFor(piece) {
-    const tlx = piece.c.x - (piece.cols * CELL) / 2;
-    const tly = piece.c.y - (piece.rows * CELL) / 2;
-    const c = Math.round((tlx - BX) / CELL);
-    const r = Math.round((tly - BY) / CELL);
-    return canPlace(this.board, piece.cells, r, c) ? { r, c } : null;
+    const fx = (piece.c.x - (piece.cols * CELL) / 2 - BX) / CELL;
+    const fy = (piece.c.y - (piece.rows * CELL) / 2 - BY) / CELL;
+    const r0 = Math.round(fy), c0 = Math.round(fx);
+    if (canPlace(this.board, piece.cells, r0, c0)) return { r: r0, c: c0 };
+    // Imán: si en la casilla más cercana no cabe pero en una vecina sí (a menos de IMAN casillas), cae ahí.
+    // Solo perdona la puntería: el tablero y las piezas son los mismos.
+    const IMAN = 0.9;
+    let best = null, bd = 9;
+    for (const r of [Math.floor(fy), Math.ceil(fy)]) for (const c of [Math.floor(fx), Math.ceil(fx)]) {
+      const dr = Math.abs(r - fy), dc = Math.abs(c - fx);
+      if ((r === r0 && c === c0) || dr > IMAN || dc > IMAN || !canPlace(this.board, piece.cells, r, c)) continue;
+      if (dr + dc < bd) { bd = dr + dc; best = { r, c }; }
+    }
+    return best;
   }
 
   onMove(p) {
-    if (!this.drag) return;
+    if (!this.drag) { this.apuntar(p); return; }
     const pc = this.drag.piece;
     pc.c.x = p.x;
     pc.c.y = p.y - this.drag.offY;
@@ -421,19 +437,23 @@ export default class Game extends Phaser.Scene {
     this.ghost.clear();
     if (!t) return;
     // sombra de la pieza
-    this.ghost.fillStyle(HEX[pc.color], 0.35);
-    pc.cells.forEach(([dr, dc]) => this.ghost.fillRoundedRect(BX + (t.c + dc) * CELL + 5, BY + (t.r + dr) * CELL + 5, CELL - 10, CELL - 10, 14));
+    this.ghost.fillStyle(HEX[pc.color], 0.55);
+    this.ghost.lineStyle(5, 0xffffff, 0.9);
+    pc.cells.forEach(([dr, dc]) => {
+      this.ghost.fillRoundedRect(BX + (t.c + dc) * CELL + 5, BY + (t.r + dr) * CELL + 5, CELL - 10, CELL - 10, 14);
+      this.ghost.strokeRoundedRect(BX + (t.c + dc) * CELL + 5, BY + (t.r + dr) * CELL + 5, CELL - 10, CELL - 10, 14);
+    });
     // líneas que se limpiarían
     const sim = this.board.map((row) => [...row]);
     pc.cells.forEach(([dr, dc]) => { sim[t.r + dr][t.c + dc] = pc.color; });
     const { rows, cols } = findLines(sim);
-    this.ghost.fillStyle(0xffffff, 0.22);
+    this.ghost.fillStyle(0xffffff, 0.32);
     rows.forEach((r) => this.ghost.fillRoundedRect(BX, BY + r * CELL, N * CELL, CELL, 16));
     cols.forEach((c) => this.ghost.fillRoundedRect(BX + c * CELL, BY, CELL, N * CELL, 16));
   }
 
-  onUp() {
-    if (!this.drag) return;
+  onUp(p) {
+    if (!this.drag) { this.soltarPoder(p); return; }
     const pc = this.drag.piece;
     this.drag = null;
     this.ghost.clear();
@@ -868,11 +888,84 @@ export default class Game extends Phaser.Scene {
       this.modeFrame.lineStyle(8, 0xffd23f, 1);
       this.modeFrame.strokeRoundedRect(BX - 22, BY - 22, N * CELL + 44, N * CELL + 44, 34);
     }
+    if (id === 'girar') this.flechasGirar();
     this.renderPowers();
+  }
+
+  // Girar: una flecha ↻ (a la derecha) sobre cada pieza; con el ratón, al pasar encima se ve cómo quedará
+  flechasGirar() {
+    this.quitarFlechas();
+    this.flechas = this.pieces.filter((pc) => !pc.used && pc.c).map((pc) => {
+      const x = SLOTS[pc.slot], y = TRAY_Y - 118;
+      const g = this.add.graphics().setDepth(45);
+      g.fillStyle(0xffd23f, 1); g.fillCircle(x, y, 40);
+      g.lineStyle(5, 0x3a2400, 1); g.strokeCircle(x, y, 40);
+      // flecha en sentido de las manecillas: arco de -150° a 120° y la punta al final, apuntando hacia donde gira
+      g.lineStyle(9, 0x3a2400, 1); g.beginPath(); g.arc(x, y, 20, Phaser.Math.DegToRad(-150), Phaser.Math.DegToRad(120)); g.strokePath();
+      const a = Phaser.Math.DegToRad(120), px = x + 20 * Math.cos(a), py = y + 20 * Math.sin(a);
+      const tx = -Math.sin(a), ty = Math.cos(a);   // tangente en el sentido del giro
+      g.fillStyle(0x3a2400, 1);
+      g.fillTriangle(px + tx * 14, py + ty * 14, px - ty * 12 - tx * 4, py + tx * 12 - ty * 4, px + ty * 12 - tx * 4, py - tx * 12 - ty * 4);
+      const over = () => { if (this.mode && this.mode.id === 'girar' && pc.c) { this.tweens.killTweensOf(pc.c); this.tweens.add({ targets: pc.c, angle: 90, alpha: 0.8, duration: 160 }); } };
+      const out = () => { if (pc.c) { this.tweens.killTweensOf(pc.c); this.tweens.add({ targets: pc.c, angle: 0, alpha: 1, duration: 140 }); } };
+      pc.c.on('pointerover', over); pc.c.on('pointerout', out);
+      this.tweens.add({ targets: g, alpha: 0.55, duration: 500, yoyo: true, repeat: -1 });
+      return { g, pc, over, out };
+    });
+  }
+
+  quitarFlechas() {
+    (this.flechas || []).forEach(({ g, pc, over, out }) => {
+      g.destroy();
+      if (pc.c) { pc.c.off('pointerover', over); pc.c.off('pointerout', out); this.tweens.killTweensOf(pc.c); pc.c.setAngle(0).setAlpha(1); }
+    });
+    this.flechas = null;
+  }
+
+  // Casillas que toca un poder (aunque estén vacías), para marcar el área antes de usarlo
+  areaPoder(id, r, c) {
+    const out = [];
+    if (id === 'martillo') out.push([r, c]);
+    else if (id === 'bomba') { for (let rr = r - 1; rr <= r + 1; rr++) for (let cc = c - 1; cc <= c + 1; cc++) if (rr >= 0 && cc >= 0 && rr < N && cc < N) out.push([rr, cc]); }
+    else if (id === 'rayo') { for (let k = 0; k < N; k++) { out.push([r, k]); if (k !== r) out.push([k, c]); } }
+    return out;
+  }
+
+  celdaBajo(p) {
+    const c = Math.floor((p.x - BX) / CELL), r = Math.floor((p.y - BY) / CELL);
+    return r < 0 || c < 0 || r >= N || c >= N ? null : { r, c };
+  }
+
+  apuntar(p) {
+    if (!this.areaG) return;
+    this.areaG.clear();
+    if (!this.mode || this.mode.target !== 'cell' || this.busy) return;
+    if (p.wasTouch && !this.apuntando) return;   // con el dedo solo mientras lo deja puesto
+    const t = this.celdaBajo(p);
+    if (!t) return;
+    const malo = this.mode.id === 'martillo' && !this.board[t.r][t.c];
+    this.areaPoder(this.mode.id, t.r, t.c).forEach(([r, c]) => {
+      const lleno = !!this.board[r][c];
+      // los bloques que se rompen, en blanco con borde dorado; las casillas vacías del área, solo con borde
+      this.areaG.fillStyle(malo ? 0x888888 : 0xffffff, lleno ? 0.5 : 0.1);
+      this.areaG.fillRoundedRect(BX + c * CELL + 4, BY + r * CELL + 4, CELL - 8, CELL - 8, 14);
+      this.areaG.lineStyle(lleno ? 6 : 4, malo ? 0xcccccc : 0xffd23f, lleno ? 1 : 0.55);
+      this.areaG.strokeRoundedRect(BX + c * CELL + 4, BY + r * CELL + 4, CELL - 8, CELL - 8, 14);
+    });
+  }
+
+  soltarPoder(p) {
+    if (!this.apuntando) return;
+    this.apuntando = false;
+    if (this.areaG) this.areaG.clear();
+    if (p && this.celdaBajo(p)) this.onBoardTap(p);
   }
 
   cancelMode() {
     this.mode = null;
+    this.apuntando = false;
+    if (this.areaG) this.areaG.clear();
+    this.quitarFlechas();
     this.modeFrame.clear();
     if (this.modeHint) { this.modeHint.destroy(); this.modeHint = null; }
     this.renderPowers();
@@ -927,7 +1020,9 @@ export default class Game extends Phaser.Scene {
   applyGirar(piece) {
     const i = this.mode.index;
     const defs = { cells: rotate(piece.cells), color: piece.color };
+    this.quitarFlechas();
     piece.c.destroy();
+    piece.c = null;
     const np = this.makePiece(defs, piece.slot, false);
     np.c.angle = -90;
     this.tweens.add({ targets: np.c, angle: 0, duration: 260, ease: 'Back.Out' });

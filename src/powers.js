@@ -3,7 +3,7 @@ import { isBuilt } from './save.js';
 // target: 'cell' = tocas una casilla, 'piece' = tocas una pieza, 'none' = se aplica al instante
 export const POWERS = {
   martillo: { name: 'Martillo', rarity: 'comun', desc: 'Rompe 1 bloque', target: 'cell', hint: 'Toca un bloque para romperlo' },
-  girar: { name: 'Girar', rarity: 'comun', desc: 'Rota una pieza', target: 'piece', hint: 'Toca una pieza para girarla' },
+  girar: { name: 'Girar', rarity: 'comun', desc: 'Rota una pieza', target: 'piece', hint: 'Toca una pieza: gira a la derecha ↻' },
   cambio: { name: 'Cambio', rarity: 'comun', desc: 'Te da 3 piezas nuevas', target: 'none' },
   bomba: { name: 'Bomba', rarity: 'raro', desc: 'Limpia un área de 3x3', target: 'cell', hint: 'Toca dónde explotar la bomba' },
   comodin: { name: 'Comodín', rarity: 'raro', desc: '3 piezas de un solo bloque', target: 'none' },

@@ -58,3 +58,8 @@
 - En el código: `CRAZY` de `src/config.js` (`import.meta.env.MODE === 'crazy'`). Con CRAZY: sin Shadow (ni pestaña, ni tema del día), sin cuenta/nube, sin ranking ni Reto semanal (la tarjeta Ranking pasa a «Mis récords» → Estadísticas), sin «Retar a un amigo», sin Más juegos, sin comunidad, sin service worker y sin analítica (`stats.track` apagado; `src/dsev.js` se cambia por `crazy/dsev.js` en `vite.config.js`, sin tocar el original). Letra Poppins dentro del juego (`crazy/public/fonts`), rutas relativas.
 - **Todo lo nuevo que hable con un servidor o abra otro sitio debe quedar apagado con `CRAZY`.** Prueba: servir `dist-crazy` en un iframe y revisar que no haya peticiones fuera del propio juego.
 - Paso 2 (solo si CrazyGames lo acepta): su SDK, anuncios entre partidas y anuncios con premio en lugar de lo que se compraba con Shadow.
+
+## Arrastre y poderes (desde 2.9.7, por los comentarios del foro de itch)
+- Con ratón la pieza va centrada en el cursor; con el dedo sigue arriba del dedo (`startDrag`, `p.wasTouch`). Sombra de caída al 55 % con borde blanco. Imán en `targetFor`: si en la casilla más cercana no cabe, prueba la vecina a menos de 0.9 casillas (solo perdona la puntería).
+- Martillo/Bomba/Rayo marcan su área (`apuntar`, `areaPoder`): con ratón al pasar, con el dedo al dejarlo puesto y moverlo; se usan al soltar sobre el tablero (`soltarPoder` → `onBoardTap`). Girar pone una flecha ↻ sobre cada pieza (`flechasGirar`) y con ratón muestra cómo quedará; gira 1 vez a la derecha (NO «girar hasta que te guste», Alejandro 6 dic).
+- Fuego/arcoíris del combo más suaves; en la guía la pieza baja desde arriba de su lugar y ya no tapa el texto.

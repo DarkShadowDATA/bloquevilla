@@ -163,9 +163,10 @@ function demo(scene, cont, D, cap) {
     later(800, () => {
       const ims = ro.pieza.map(([r, c, t]) => {
         const { x, y } = pos(r, c);
-        const im = scene.add.image(x, y + 260, tex(t)).setDisplaySize(CS - 4, CS - 4).setAlpha(0.95);
+        // baja un poco desde arriba de su lugar (antes subía desde abajo y tapaba el texto)
+        const im = scene.add.image(x, y - 90, tex(t)).setDisplaySize(CS - 4, CS - 4).setAlpha(0);
         cont.add(im);
-        scene.tweens.add({ targets: im, y, duration: 450, ease: 'Cubic.Out' });
+        scene.tweens.add({ targets: im, y, alpha: 0.95, duration: 450, ease: 'Cubic.Out' });
         return im;
       });
       later(500, () => {
